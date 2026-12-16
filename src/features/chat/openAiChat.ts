@@ -61,7 +61,10 @@ async function readErrorMessage(response: Response): Promise<string> {
     const text = await response.text();
     if (!text) return fallback;
     try {
-      return JSON.parse(text).error || fallback;
+      const error = JSON.parse(text).error;
+return typeof error === "string"
+  ? error
+  : error?.message || fallback;
     } catch {
       // A static export (e.g. GitHub Pages) has no API routes, so /api/chat
       // returns an HTML 404 rather than JSON.
