@@ -90,7 +90,10 @@ export class Model {
 
     await new Promise((resolve) => {
       this._lipSync?.playFromArrayBuffer(buffer, () => {
-        resolve(true);
+  this.emoteController?.playEmotion("neutral");
+  this.prevPlayedEmotion = null;
+  this.emoteController?.lipSync("aa", 0);
+  resolve(true);
       });
     });
   }
