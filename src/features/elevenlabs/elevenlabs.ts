@@ -31,7 +31,8 @@ export async function synthesizeVoice(
       'xi-api-key': `${API_KEY}`, // Set the API key in the headers.
     },
     data: {
-      text: message, // Pass in the inputText as the text to be converted to speech.
+      text: message,
+      model_id: 'eleven_multilingual_v2',
     },
     responseType: 'arraybuffer', // Set the responseType to arraybuffer to receive binary data as response.
   };
