@@ -23,8 +23,10 @@ export class LipSync {
     }
 
     // cook
-    volume = 1 / (1 + Math.exp(-45 * volume + 5));
-    if (volume < 0.1) volume = 0;
+    // cook
+volume = 1 / (1 + Math.exp(-45 * volume + 5));
+if (volume < 0.1) volume = 0;
+volume *= 0.60;
 
     return {
       volume,
