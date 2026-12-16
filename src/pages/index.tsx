@@ -167,7 +167,7 @@ export default function Home() {
       const newMessage = text;
       if (newMessage == null) return;
       const memoryMatch = newMessage.match(
-  /^recuerda que\s+(.+)/i
+  /\brecuerda que\s+(.+)/i
 );
 
 if (memoryMatch) {
