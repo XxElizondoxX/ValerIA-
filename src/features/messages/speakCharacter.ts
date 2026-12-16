@@ -30,7 +30,14 @@ const createSpeakCharacter = () => {
         return null;
       }
 
-      const buffer = await fetchAudio(screenplay.talk, elevenLabsKey, elevenLabsParam).catch(() => null);
+      const buffer = await fetchAudio(
+  screenplay.talk,
+  elevenLabsKey,
+  elevenLabsParam
+).catch((error) => {
+  console.error("Error ElevenLabs:", error);
+  return null;
+});
       lastTime = Date.now();
       return buffer;
     });
