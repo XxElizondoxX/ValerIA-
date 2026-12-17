@@ -42,18 +42,21 @@ const createSpeakCharacter = () => {
       return buffer;
     });
 
-    prevFetchPromise = fetchPromise;
-    prevSpeakPromise = Promise.all([fetchPromise, prevSpeakPromise]).then(([audioBuffer]) => {
-      onStart?.();
-      if (!audioBuffer) {
-        // pass along screenplay to change avatar expression
-        return viewer.model?.speak(null, screenplay);
+    const safeFetch = fetchPromise.catch((error) => {
+      console.error("Voice synthesis failed", error);
+      return null;
+    });
+    prevFetchPromise = safeFetch;
+    const playback = Promise.all([safeFetch, prevSpeakPromise]).then(async ([audioBuffer]) => {
+      if (audioBuffer) onStart?.();
+      try {
+        await viewer.model?.speak(audioBuffer, screenplay);
+      } finally {
+        onComplete?.();
       }
-      return viewer.model?.speak(audioBuffer, screenplay);
     });
-    prevSpeakPromise.then(() => {
-      onComplete?.();
-    });
+    prevSpeakPromise = playback.catch((error) => console.error("Playback failed", error));
+    return playback;
   };
 }
 
@@ -79,6 +82,7 @@ export const fetchAudio = async (
   }
 
   const resAudio = await fetch(url);
+  if (!resAudio.ok) throw new Error(`Audio HTTP ${resAudio.status}`);
   const buffer = await resAudio.arrayBuffer();
   return buffer;
 };
