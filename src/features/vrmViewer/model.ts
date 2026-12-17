@@ -84,18 +84,18 @@ export class Model {
       this.prevPlayedEmotion = screenplay.expression;
     }
 
-    if (!buffer) {
-      return;
+    try {
+      if (buffer && this._lipSync) {
+        await this._lipSync.playFromArrayBuffer(buffer);
+      }
+    } finally {
+      this.emoteController?.playEmotion("neutral");
+      this.prevPlayedEmotion = null;
+      this.emoteController?.lipSync("aa", 0);
+      if (this.vrm?.expressionManager?.getExpression("JawOpen")) {
+        this.vrm.expressionManager.setValue("JawOpen", 0);
+      }
     }
-
-    await new Promise((resolve) => {
-      this._lipSync?.playFromArrayBuffer(buffer, () => {
-  this.emoteController?.playEmotion("neutral");
-  this.prevPlayedEmotion = null;
-  this.emoteController?.lipSync("aa", 0);
-  resolve(true);
-      });
-    });
   }
 
   public update(delta: number): void {
