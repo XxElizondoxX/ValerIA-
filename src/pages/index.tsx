@@ -240,10 +240,8 @@ if (memoryMatch) {
           }
 
           // 返答を一単位で切り出して処理する
-          const sentenceMatch = receivedMessage.match(
-            /^(.+[。．！？\n.!?]|.{10,}[、,])/
-          );
-          if (sentenceMatch && sentenceMatch[0]) {
+          let sentenceMatch: RegExpMatchArray | null;
+          while ((sentenceMatch = receivedMessage.match(/^([\s\S]+?[。．！？\n.!?]|.{10,}?[、,])/)) !== null) {
             const sentence = sentenceMatch[0];
             sentences.push(sentence);
 
@@ -270,10 +268,18 @@ if (memoryMatch) {
 
             // 文ごとに音声を生成 & 再生、返答を表示
             const currentAssistantMessage = sentences.join(" ");
-            handleSpeakAi(aiTalks[0], elevenLabsKey, elevenLabsParam, () => {
-              setAssistantMessage(currentAssistantMessage);
-            });
+            setAssistantMessage(currentAssistantMessage);
+            if (aiTalks[0]) void handleSpeakAi(aiTalks[0], elevenLabsKey, elevenLabsParam);
           }
+        }
+        const tail = receivedMessage.trim();
+        if (tail) {
+          sentences.push(tail);
+          const aiText = `${tag} ${tail}`;
+          aiTextLog += aiText;
+          setAssistantMessage(sentences.join(" "));
+          const aiTalks = textsToScreenplay([aiText], koeiroParam);
+          if (aiTalks[0]) void handleSpeakAi(aiTalks[0], elevenLabsKey, elevenLabsParam);
         }
       } catch (e) {
         setChatProcessing(false);
